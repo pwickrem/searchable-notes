@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A simple, searchable personal reference library.">
+  <title>My Reference Notes</title>
+  <style>
+    :root { color-scheme: light; font-family: system-ui, sans-serif; line-height: 1.55; }
+    body { max-width: 52rem; margin: 0 auto; padding: 2rem 1rem; color: #202124; }
+    h1 { line-height: 1.2; }
+    .intro, .notice { color: #4b5563; }
+    label { display: block; font-weight: 650; margin: 1.5rem 0 0.4rem; }
+    input { box-sizing: border-box; width: 100%; padding: 0.75rem; border: 1px solid #6b7280; border-radius: 0.35rem; font: inherit; }
+    #results { margin: 1.25rem 0; }
+    article { border-top: 1px solid #d1d5db; padding: 1rem 0; }
+    article h2 { font-size: 1.15rem; margin: 0; }
+    .category { color: #4b5563; font-size: 0.9rem; margin: 0.2rem 0 0.6rem; }
+    .empty { color: #4b5563; }
+    footer { border-top: 1px solid #d1d5db; margin-top: 2rem; padding-top: 1rem; font-size: 0.9rem; }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; } }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>My Reference Notes</h1>
+    <p class="intro">A lightweight, text-only library for notes and references.</p>
+  </header>
+
+  <main>
+    <label for="search">Search notes</label>
+    <input id="search" type="search" placeholder="Try a title, topic, or keyword" autocomplete="off" aria-controls="results">
+    <p id="status" role="status" aria-live="polite"></p>
+    <section id="results" aria-label="Notes"></section>
+  </main>
+
+  <footer>
+    <p class="notice">Public website: do not add confidential, personal, patient, or otherwise sensitive information. Follow your workplace's internet-use policies.</p>
+  </footer>
+
+  <script>
+    // Add or edit notes here. Keep entries suitable for a public website.
+    const notes = [
+      {
+        title: "Getting started",
+        category: "About this library",
+        text: "This is a simple searchable notes page. Search matches words in a note's title, category, and text. Replace this sample with your own non-sensitive reference notes."
+      },
+      {
+        title: "Example reference",
+        category: "Sample",
+        text: "Use short headings and plain text to make information easy to scan. You can organize notes by category and find them with the search box."
+      }
+    ];
+
+    const search = document.querySelector("#search");
+    const results = document.querySelector("#results");
+    const status = document.querySelector("#status");
+
+    function render() {
+      const query = search.value.trim().toLocaleLowerCase();
+      const matches = notes.filter((note) =>
+        `${note.title} ${note.category} ${note.text}`.toLocaleLowerCase().includes(query)
+      );
+      results.replaceChildren();
+      status.textContent = `${matches.length} ${matches.length === 1 ? "note" : "notes"} found`;
+
+      if (matches.length === 0) {
+        const message = document.createElement("p");
+        message.className = "empty";
+        message.textContent = "No notes match your search.";
+        results.append(message);
+        return;
+      }
+
+      for (const note of matches) {
+        const article = document.createElement("article");
+        const heading = document.createElement("h2");
+        heading.textContent = note.title;
+        const category = document.createElement("p");
+        category.className = "category";
+        category.textContent = note.category;
+        const text = document.createElement("p");
+        text.textContent = note.text;
+        article.append(heading, category, text);
+        results.append(article);
+      }
+    }
+
+    search.addEventListener("input", render);
+    render();
+  </script>
+</body>
+</html>
